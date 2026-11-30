@@ -2,10 +2,13 @@ export const consultarIA = async (historialMensajes) => {
   const ultimoMensaje = historialMensajes[historialMensajes.length - 1]?.content || '';
 
   try {
-    // Petición directa a la API pública y gratuita (sin claves ni registros)
+    // Forzamos HTTPS explícito para evitar bloqueos en navegadores móviles (iOS/Android)
     const response = await fetch('https://text.pollinations.ai/', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
       body: JSON.stringify({
         messages: [
           { 
@@ -30,7 +33,7 @@ export const consultarIA = async (historialMensajes) => {
     return textoRespuesta || "¡Muereten de envidia! (No recibí respuesta del servidor).";
 
   } catch (error) {
-    console.error("Error crítico en la IA web:", error);
-    return `⚠️ Error de conexión con el servicio web de IA: ${error.message}`;
+    console.error("Error crítico en la IA móvil/web:", error);
+    return `⚠️ Bender dice: "Mi circuito móvil falló por: ${error.message}". Intenta de nuevo.`;
   }
 };
