@@ -39,10 +39,9 @@ export default function AsistenteAvatar() {
         }
       }
 
-      // 2. Preparar el historial completo para Ollama estructurando los roles
-      const historialParaOllama = nuevoLog.map((msg, index) => {
+      // 2. Preparar el historial completo estructurando los roles
+      const historialParaIA = nuevoLog.map((msg, index) => {
         let contenido = msg.texto;
-        // Si es el último mensaje del usuario, le inyectamos el contexto de Supabase de forma oculta
         if (index === nuevoLog.length - 1 && msg.remitente === 'usuario' && contextoBD) {
           contenido += contextoBD;
         }
@@ -52,13 +51,13 @@ export default function AsistenteAvatar() {
         };
       });
 
-      // 3. Consultar a la IA (Local u Ollama o Web con Gemini)
-      const respuestaIA = await consultarIA(historialParaOllama);
+      // 3. Consultar a la IA (Pollinations.ai / Ollama)
+      const respuestaIA = await consultarIA(historialParaIA);
 
       setChatLog((prev) => [...prev, { remitente: 'ia', texto: respuestaIA }]);
       setLoading(false);
 
-      // 4. Activar voz del navegador y sincronizar movimiento de boca
+      // 4. Activar voz del navegador con tono grave y sincronizar movimiento de boca
       speechService.hablar(
         respuestaIA,
         () => setIsSpeaking(true),   // Al empezar a hablar
@@ -68,7 +67,7 @@ export default function AsistenteAvatar() {
 
     } catch (error) {
       console.error('Error al procesar el mensaje:', error);
-      setChatLog((prev) => [...prev, { remitente: 'ia', texto: '⚠️ Ocurrió un error al conectar con los servicios locales.' }]);
+      setChatLog((prev) => [...prev, { remitente: 'ia', texto: '⚠️ Ocurrió un error al conectar con los servicios de IA.' }]);
       setLoading(false);
       setIsSpeaking(false);
     }
@@ -79,7 +78,7 @@ export default function AsistenteAvatar() {
       {/* Columna Izquierda: Visualizador 3D del Avatar */}
       <div className="flex flex-col justify-between">
         <h3 className="text-lg font-bold text-[#135838] mb-3 flex items-center gap-2">
-          🤖 Asistente Virtual 3D (Ollama Local)
+          🤖 Asistente Virtual 3D (Bender SANA)
         </h3>
         <div className="h-[350px] w-full">
           <AvatarCanvas isSpeaking={isSpeaking} />
@@ -103,7 +102,7 @@ export default function AsistenteAvatar() {
           ))}
           {loading && (
             <div className="mr-auto bg-white text-gray-500 p-3 rounded-lg text-sm border border-gray-200 shadow-sm animate-pulse">
-              Pensando respuesta local con Ollama...
+              Bender está pensando...
             </div>
           )}
         </div>
@@ -129,3 +128,49 @@ export default function AsistenteAvatar() {
     </div>
   );
 }
+```[cite: 6]
+
+---
+
+### 2. Archivo `src/services/speechService.js` (Para la voz masculina y grave)
+
+Abre tu archivo `src/services/speechService.js` (que se ve en tu captura de carpetas) y asegúrate de que tenga esta configuración para forzar el tono grave (`pitch = 0.4`):
+
+```javascript
+export const speechService = {
+  hablar(texto, onStart, onBoundary, onEnd) {
+    if (!('speechSynthesis' in window)) {
+      if (onEnd) onEnd();
+      return;
+    }
+
+    window.speechSynthesis.cancel(); // Detiene cualquier audio anterior
+
+    const utterance = new SpeechSynthesisUtterance(texto);
+    const voces = window.speechSynthesis.getVoices();
+
+    // Buscar una voz en español masculina o neutra
+    const vozElegida = voces.find(v => 
+      v.lang.toLowerCase().includes('es') && 
+      (v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('pablo') || v.name.toLowerCase().includes('carlos') || v.name.toLowerCase().includes('microsoft'))
+    ) || voces.find(v => v.lang.toLowerCase().includes('es')) || voces[0];
+
+    if (vozElegida) {
+      utterance.voice = vozElegida;
+    }
+
+    // Configuración de Bender: Tono muy grave y velocidad natural
+    utterance.pitch = 0.4; // Tono grave (0.1 a 2)
+    utterance.rate = 1.0;  // Velocidad normal
+    utterance.volume = 1.0;
+
+    if (onStart) utterance.onstart = onStart;
+    if (onEnd) utterance.onend = onEnd;
+    utterance.onerror = (e) => {
+      console.error("Error en síntesis de voz:", e);
+      if (onEnd) onEnd();
+    };
+
+    window.speechSynthesis.speak(utterance);
+  }
+};

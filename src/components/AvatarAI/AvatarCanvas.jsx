@@ -22,12 +22,19 @@ export default function AvatarCanvas({ isSpeaking }) {
       0.1,
       1000
     );
-    // Posición perfecta para enfocar el busto de Bender
     camera.position.set(0, 1.3, 2.2);
     camera.lookAt(0, 1.1, 0);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    // Renderizador optimizado para móviles (evita saturar la GPU)
+    const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+    const renderer = new THREE.WebGLRenderer({ 
+      antialias: !isMobile, // Desactiva antialias en móviles para ganar fluidez
+      powerPreference: 'low-power',
+      failIfMajorPerformanceCaveat: false 
+    });
+    
     renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     currentMount.appendChild(renderer.domElement);
 
@@ -46,7 +53,7 @@ export default function AvatarCanvas({ isSpeaking }) {
       (gltf) => {
         const avatar = gltf.scene;
         scene.add(avatar);
-        avatar.position.set(0, -0.4, 0); // Centrado vertical exacto
+        avatar.position.set(0, -0.4, 0);
         avatarRef.current = avatar;
 
         setCargandoModelo(false);
@@ -59,15 +66,14 @@ export default function AvatarCanvas({ isSpeaking }) {
       }
     );
 
-    // 4. Animación suave de flotación o respiro al hablar
+    // 4. Animación suave
     let animationFrameId;
-    let clock = new THREE.Clock();
+    const clock = new THREE.Clock();
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
       const elapsedTime = clock.getElapsedTime();
 
-      // Si está hablando, le damos un leve movimiento de rebote o inclinación sutil
       if (avatarRef.current) {
         if (isSpeaking) {
           avatarRef.current.position.y = -0.4 + Math.sin(elapsedTime * 12) * 0.02;
@@ -97,6 +103,7 @@ export default function AvatarCanvas({ isSpeaking }) {
       if (currentMount && renderer.domElement) {
         currentMount.removeChild(renderer.domElement);
       }
+      renderer.dispose();
     };
   }, [isSpeaking]);
 
