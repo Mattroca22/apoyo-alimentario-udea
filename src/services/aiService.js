@@ -43,14 +43,18 @@ export const consultarIA = async (historialMensajes) => {
         contents.shift();
       }
 
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+      // Cambiamos al modelo gemini-1.0-pro que soporta perfectamente generateContent en la API v1beta
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.0-pro:generateContent?key=${GEMINI_API_KEY}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: "Eres Bender, el asistente virtual gerencial del Programa de Apoyo Alimentario de la Universidad de Antioquia (SANA). Ayuda al administrador de forma clara, concisa y con algo de personalidad en español." }]
-          },
-          contents: contents
+          contents: [
+            {
+              role: 'user',
+              parts: [{ text: "Instrucción de sistema: Eres Bender, el asistente virtual gerencial del Programa de Apoyo Alimentario de la Universidad de Antioquia (SANA). Ayuda al administrador de forma clara, concisa y con algo de personalidad en español." }]
+            },
+            ...contents
+          ]
         })
       });
 
