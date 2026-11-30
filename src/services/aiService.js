@@ -21,9 +21,8 @@ export const consultarIA = async (historialMensajes) => {
 
     } else {
       // --- Entorno Web / Producción (Gemini API) ---
-      const GEMINI_API_KEY = "AQ.Ab8RN6KGg106LQvXe3dw_WssGVY-hGzuY4q0Axhs8IJVclz7Q";
+      const GEMINI_API_KEY = "AIzaSyCL9_h2PJAac3Rh9FNq1BEGG4hKKYzSgds";
 
-      // Formatear el historial garantizando alternancia estricta de roles para Gemini
       const contents = [];
       let ultimoRol = null;
 
