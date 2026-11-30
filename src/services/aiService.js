@@ -2,7 +2,7 @@ export const consultarIA = async (historialMensajes) => {
   const ultimoMensaje = historialMensajes[historialMensajes.length - 1]?.content || '';
 
   try {
-    // Usamos una API pública de IA totalmente gratuita y libre de claves para producción web
+    // Petición directa a la API pública y gratuita (sin claves ni registros)
     const response = await fetch('https://text.pollinations.ai/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
