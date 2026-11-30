@@ -22,7 +22,7 @@ export const consultarIA = async (historialMensajes) => {
 
     } else {
       // --- 2. ENTORNO WEB (Producción): Google Gemini API ---
-      const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "AQ.Ab8RN6KQbTdfTAicPH4R4Xr932zlC_BWmr_-Iy-9XH_Vy0IikQ";
+      const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "AQ.Ab8RN6KGg106LqVxe3dw_WssGvY-yhGzuY4q0Axhs8IJVcIz7Q";
 
       if (!GEMINI_API_KEY) {
         throw new Error("La variable VITE_GEMINI_API_KEY no está definida.");
